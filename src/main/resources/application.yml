@@ -87,7 +87,9 @@ logging:
 app:
   admin:
     username: ${ADMIN_USERNAME:admin}
-    password: ${ADMIN_PASSWORD:admin123}
+    # No default secret: when ADMIN_PASSWORD is unset a random password is generated
+    # at start-up (non-prod only); the 'prod' profile refuses to start instead.
+    password: ${ADMIN_PASSWORD:}
   security:
     pqc:
       enabled: true

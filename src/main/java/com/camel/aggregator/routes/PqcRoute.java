@@ -24,6 +24,14 @@ public class PqcRoute extends RouteBuilder {
 
     @Override
     public void configure() throws Exception {
+        // Never leak cryptographic provider exceptions or stack traces to clients (CWE-209).
+        onException(Exception.class)
+            .handled(true)
+            .log(org.apache.camel.LoggingLevel.ERROR, "PQC operation failed: ${exception.class.name}")
+            .setHeader(Exchange.HTTP_RESPONSE_CODE, constant(500))
+            .setHeader(Exchange.CONTENT_TYPE, constant("application/json"))
+            .setBody(constant(Map.of("status", 500, "error", "Internal Server Error")));
+
         rest("/pqc")
             .get("/status")
                 .description("Get current Post-Quantum Cryptography status and supported algorithms")

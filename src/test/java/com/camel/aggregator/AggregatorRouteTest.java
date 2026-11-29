@@ -89,4 +89,69 @@ class AggregatorRouteTest {
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         assertEquals(401, response.statusCode());
     }
+
+    @Test
+    void testStateChangingRequestWithoutCsrfHeaderIsRejected() throws Exception {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create("http://localhost:" + port + "/camel/orders/billing/ORD-1003/bill"))
+                .header("Authorization", basicAuth("testadmin", "testpassword"))
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .build();
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        assertEquals(403, response.statusCode());
+    }
+
+    @Test
+    void testStateChangingRequestWithCsrfHeaderIsAccepted() throws Exception {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create("http://localhost:" + port + "/camel/orders/billing/ORD-1003/bill"))
+                .header("Authorization", basicAuth("testadmin", "testpassword"))
+                .header("X-Requested-With", "XMLHttpRequest")
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .build();
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        assertEquals(200, response.statusCode());
+    }
+
+    @Test
+    void testInvalidOrderIdReturns400WithoutStackTrace() throws Exception {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create("http://localhost:" + port + "/camel/orders/billing/bogus-id/bill"))
+                .header("Authorization", basicAuth("testadmin", "testpassword"))
+                .header("X-Requested-With", "XMLHttpRequest")
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .build();
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        assertEquals(400, response.statusCode());
+        assertFalse(response.body().contains("Exception"));
+        assertFalse(response.body().contains("\tat "));
+    }
+
+    @Test
+    void testCreateOrderCannotForceShippedStatus() throws Exception {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create("http://localhost:" + port + "/camel/orders/create"))
+                .header("Authorization", basicAuth("testadmin", "testpassword"))
+                .header("X-Requested-With", "XMLHttpRequest")
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString("{\"customer\":\"Test Corp\",\"amount\":10.5,\"status\":\"SHIPPED\"}"))
+                .build();
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        assertEquals(200, response.statusCode());
+        assertTrue(response.body().contains("\"PENDING\""));
+        assertFalse(response.body().contains("\"SHIPPED\""));
+    }
+
+    @Test
+    void testCreateOrderRejectsNegativeAmount() throws Exception {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create("http://localhost:" + port + "/camel/orders/create"))
+                .header("Authorization", basicAuth("testadmin", "testpassword"))
+                .header("X-Requested-With", "XMLHttpRequest")
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString("{\"customer\":\"Test Corp\",\"amount\":-1}"))
+                .build();
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        assertEquals(400, response.statusCode());
+    }
 }

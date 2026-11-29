@@ -7,7 +7,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -25,9 +25,12 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+            // Token-based CSRF is replaced on the stateless Basic-auth API by a mandatory
+            // custom-header check (see CsrfHeaderFilter) for unsafe methods.
             .csrf(csrf -> csrf
                 .ignoringRequestMatchers("/camel/**")
             )
+            .addFilterAfter(new CsrfHeaderFilter(), BasicAuthenticationFilter.class)
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
@@ -49,12 +52,6 @@ public class SecurityConfig {
         
         return http.build();
     }
-
-    @Value("${app.admin.username:admin}")
-    private String adminUsername;
-
-    @Value("${app.admin.password:admin123}")
-    private String adminPassword;
 
     @Bean
     public PasswordEncoder passwordEncoder() {

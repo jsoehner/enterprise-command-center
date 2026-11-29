@@ -135,4 +135,63 @@ public class WorkOrderServiceTest {
         assertTrue(summary.containsKey("MRR"));
         assertTrue(summary.containsKey("ARR"));
     }
+
+    // ---- Security regression tests for untrusted API submissions ----
+
+    @Test
+    void testSubmitOrder_ForcesPendingStatus() {
+        Order saved = workOrderService.submitOrder(new Order(null, "Test Corp", 100.0, "SHIPPED"));
+        assertEquals("PENDING", saved.getStatus());
+    }
+
+    @Test
+    void testSubmitOrder_CannotOverwriteExistingOrder() {
+        Order hijack = new Order("ORD-1001", "Attacker", 1.0, "PENDING");
+        assertThrows(IllegalArgumentException.class, () -> workOrderService.submitOrder(hijack));
+        Order original = workOrderService.getAllOrders().stream()
+                .filter(o -> "ORD-1001".equals(o.getId())).findFirst().orElseThrow();
+        assertEquals("Acme Global Corp", original.getCustomer());
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {0.0, -5.0, Double.NaN, Double.POSITIVE_INFINITY, 10_000_000.01})
+    void testSubmitOrder_RejectsInvalidAmounts(double amount) {
+        assertThrows(IllegalArgumentException.class,
+                () -> workOrderService.submitOrder(new Order(null, "Test Corp", amount, null)));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "   ", "Evil\r\nInjected: log", "\u0000null"})
+    void testSubmitOrder_RejectsInvalidCustomer(String customer) {
+        assertThrows(IllegalArgumentException.class,
+                () -> workOrderService.submitOrder(new Order(null, customer, 10.0, null)));
+    }
+
+    @Test
+    void testSubmitOrder_RejectsOverlongCustomer() {
+        String longName = "A".repeat(WorkOrderService.MAX_CUSTOMER_LENGTH + 1);
+        assertThrows(IllegalArgumentException.class,
+                () -> workOrderService.submitOrder(new Order(null, longName, 10.0, null)));
+    }
+
+    @Test
+    void testSubmitOrder_RejectsNullPayload() {
+        assertThrows(IllegalArgumentException.class, () -> workOrderService.submitOrder(null));
+    }
+
+    @Test
+    void testCreateOrder_InvalidIdMessageDoesNotEchoInput() {
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> workOrderService.createOrder(new Order("<script>x</script>", "C", 1.0, null)));
+        assertFalse(ex.getMessage().contains("<script>"));
+    }
+
+    @Test
+    void testOrderStoreIsBounded() {
+        for (int i = 0; i < WorkOrderService.MAX_ORDERS + 50; i++) {
+            Order o = workOrderService.createOrder(new Order(null, "Load Corp", 1.0, "SHIPPED"));
+            assertNotNull(o.getId());
+        }
+        assertTrue(workOrderService.getAllOrders().size() <= WorkOrderService.MAX_ORDERS);
+    }
 }

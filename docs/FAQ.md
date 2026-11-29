@@ -13,11 +13,11 @@ The main command grid (`/` or `index.html`) embeds modular views via iframes. Ea
 ## Authentication & Security
 
 ### 3. What are the default administrator credentials?
-When booting in standalone/local mode without custom environment variables, default credentials are initialized:
-* **Username**: `admin`
-* **Password**: `admin123`
+There is no static default password. When booting in standalone/local mode without `ADMIN_PASSWORD` (or with the legacy value `admin123`), the application generates a strong random password on every start-up and prints it once in the log:
+* **Username**: `admin` (or `ADMIN_USERNAME`)
+* **Password**: see the `Using generated admin password for user 'admin': ...` WARN log line
 
-To override in production:
+The `prod` profile refuses to start without an explicit, non-default `ADMIN_USERNAME` and `ADMIN_PASSWORD`:
 ```bash
 export ADMIN_USERNAME="your-custom-admin"
 export ADMIN_PASSWORD="your-secure-password"
@@ -29,6 +29,8 @@ All responses include:
 * `X-Frame-Options: SAMEORIGIN`: Allows legitimate same-origin iframe embedding in `index.html` while preventing clickjacking.
 * `X-Content-Type-Options: nosniff`: Prevents MIME-sniffing attacks.
 * `Strict-Transport-Security (HSTS)`: Enforces HTTPS in production deployments.
+
+State-changing API calls (`POST`/`PUT`/`PATCH`/`DELETE` under `/camel/`) must also send `X-Requested-With: XMLHttpRequest`. This blocks cross-site request forgery that would otherwise ride on browser-cached HTTP Basic credentials; requests without it receive `403`.
 
 ---
 
@@ -52,7 +54,7 @@ Orders progress through three distinct transactional states:
 ## Troubleshooting & Diagnostics
 
 ### 7. Why do I see a 401 Unauthorized error?
-Ensure your request includes HTTP Basic Authentication headers or that your browser session is authenticated. You can authenticate against `http://localhost:8080` with `admin` / `admin123`.
+Ensure your request includes HTTP Basic Authentication headers or that your browser session is authenticated. Use your `ADMIN_USERNAME` / `ADMIN_PASSWORD`, or the generated password printed in the start-up log when `ADMIN_PASSWORD` is unset.
 
 ### 8. Can I run the application without external Redis or Kafka?
 Yes. The application defaults to resilient local fallbacks (`Caffeine` cache and in-memory test drivers) when `REDIS_HEALTH_ENABLED=false` and `BUCKET4J_ENABLED=false`.

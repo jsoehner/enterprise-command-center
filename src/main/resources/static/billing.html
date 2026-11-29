@@ -133,7 +133,7 @@
             button.disabled = true;
             button.textContent = '⏳ Processing...';
             try {
-                const res = await fetch(`/camel/orders/billing/${orderId}/bill`, { method: 'POST' });
+                const res = await fetch(`/camel/orders/billing/${encodeURIComponent(orderId)}/bill`, { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
                 if (res.ok) {
                     button.textContent = '✅ Payment Succeeded!';
                     setTimeout(fetchBilling, 800);

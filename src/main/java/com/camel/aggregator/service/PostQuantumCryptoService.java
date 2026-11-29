@@ -107,7 +107,10 @@ public class PostQuantumCryptoService {
         status.put("status", "ACTIVE");
         status.put("standard", "NIST FIPS 203 (ML-KEM)");
         status.put("defaultKemAlgorithm", DEFAULT_ALGORITHM);
-        status.put("provider", "BouncyCastle Security Provider v1.82");
+        java.security.Provider bc = Security.getProvider(BouncyCastleProvider.PROVIDER_NAME);
+        status.put("provider", bc != null
+            ? "BouncyCastle Security Provider v" + bc.getVersionStr()
+            : "BouncyCastle Security Provider (not registered)");
         status.put("quantumSecurityLevel", "NIST Level 3 (equivalent to AES-192 security)");
         status.put("supportedAlgorithms", List.of(
             "ML-KEM-512 (NIST Level 1)",

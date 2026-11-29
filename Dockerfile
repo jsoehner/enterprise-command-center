@@ -72,14 +72,16 @@ ENV JAVA_HOME=/opt/java/jre \
 
 WORKDIR /app
 
-# Copy stripped Java 25 LTS runtime
-COPY --from=jre-builder --chown=65532:65532 /opt/java/jre /opt/java/jre
+# Copy stripped Java 25 LTS runtime. Application and JRE files are owned by root and are
+# world-readable but not writable, so the unprivileged runtime UID 65532 can neither modify
+# nor chmod them back to writable, even if the container is run without --read-only.
+COPY --from=jre-builder --chown=0:0 /opt/java/jre /opt/java/jre
 
 # Copy Spring Boot layers ordered from least to most frequently changed
-COPY --from=build --chown=65532:65532 /workspace/target/extracted/dependencies/ ./
-COPY --from=build --chown=65532:65532 /workspace/target/extracted/spring-boot-loader/ ./
-COPY --from=build --chown=65532:65532 /workspace/target/extracted/snapshot-dependencies/ ./
-COPY --from=build --chown=65532:65532 /workspace/target/extracted/application/ ./
+COPY --from=build --chown=0:0 /workspace/target/extracted/dependencies/ ./
+COPY --from=build --chown=0:0 /workspace/target/extracted/spring-boot-loader/ ./
+COPY --from=build --chown=0:0 /workspace/target/extracted/snapshot-dependencies/ ./
+COPY --from=build --chown=0:0 /workspace/target/extracted/application/ ./
 
 # Explicit non-root UID/GID (Chainguard nonroot)
 USER 65532:65532

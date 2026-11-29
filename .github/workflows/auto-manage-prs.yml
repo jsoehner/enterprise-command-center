@@ -15,12 +15,17 @@ permissions:
 jobs:
   auto-approve-and-merge:
     runs-on: ubuntu-latest
-    # Run only if it's an automated dependency update PR or opened by a trusted bot
-    if: contains(github.event.pull_request.labels.*.name, 'automated-dependency-update') || github.actor == 'dependabot[bot]'
+    # Run only for same-repository automation PRs. Uses the immutable PR author
+    # (pull_request.user.login) instead of github.actor, which reflects whoever triggered
+    # the latest event and can be spoofed via actor confusion (e.g. a bot re-sync).
+    # Fork PRs are excluded even if labelled.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (contains(github.event.pull_request.labels.*.name, 'automated-dependency-update') ||
+       github.event.pull_request.user.login == 'dependabot[bot]')
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
+      # No checkout needed: gh operates on the PR URL, and avoiding checkout keeps
+      # untrusted PR content off a runner holding write-scoped tokens.
       - name: Approve Pull Request
         run: |
           gh pr review "$PR_URL" --approve -b "Automated approval by GitHub Actions :robot:" || echo "PR already approved or cannot be approved"

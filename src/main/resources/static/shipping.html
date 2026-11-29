@@ -122,7 +122,7 @@
             button.disabled = true;
             button.textContent = '⏳ Dispatching...';
             try {
-                const res = await fetch(`/camel/orders/shipping/${orderId}/ship`, { method: 'POST' });
+                const res = await fetch(`/camel/orders/shipping/${encodeURIComponent(orderId)}/ship`, { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
                 if (res.ok) {
                     button.textContent = '✅ Shipped!';
                     setTimeout(fetchShipping, 800);
