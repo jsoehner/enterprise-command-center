@@ -32,7 +32,7 @@ Both scripts:
 1. Reject missing or default (`admin123`) `ADMIN_PASSWORD` values before pulling or starting the container.
 2. Pull the multi-arch image (defaults to `jsoehner/enterprise-command-center:main`; override with `TAG`).
 3. Remove any previous container instance.
-4. Bind ports `8080` and `8081` to `127.0.0.1` (override with `BIND_HOST`) and apply `--read-only`, `--tmpfs /tmp:rw,noexec,nosuid,size=64m`, `--cap-drop=ALL`, `--security-opt=no-new-privileges:true`, `--user 65532:65532`, `--memory=1g`, `--cpus=2`, `--pids-limit=256`, and `--restart=unless-stopped`.
+4. Bind port `8080` to `127.0.0.1` (override with `BIND_HOST`) and apply `--read-only`, `--tmpfs /tmp:rw,noexec,nosuid,size=64m`, `--cap-drop=ALL`, `--security-opt=no-new-privileges:true`, `--user 65532:65532`, `--memory=1g`, `--cpus=2`, `--pids-limit=256`, and `--restart=unless-stopped`.
 
 ### 3. Local Container Build & Trivy Verification
 ```bash

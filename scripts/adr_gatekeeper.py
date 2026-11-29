@@ -9,6 +9,7 @@ and decision indexing across the repository.
 """
 
 import argparse
+import datetime
 import fnmatch
 import json
 import os
@@ -319,7 +320,7 @@ class ADRGatekeeper:
         
         index_data = {
             "version": "1.0.0",
-            "last_updated": subprocess.getoutput("date +%Y-%m-%d").strip(),
+            "last_updated": datetime.date.today().isoformat(),
             "project": "Enterprise Command Center",
             "adr_directory": str(self.adr_dir.relative_to(self.repo_root)).replace("\\", "/"),
             "total_records": len(records),

@@ -87,7 +87,6 @@ COPY --from=build --chown=0:0 /workspace/target/extracted/application/ ./
 USER 65532:65532
 
 EXPOSE 8080
-EXPOSE 8081
 
 STOPSIGNAL SIGTERM
 
@@ -101,6 +100,5 @@ ENTRYPOINT ["/opt/java/jre/bin/java", \
   "-XX:+ExitOnOutOfMemoryError", \
   "-Djava.awt.headless=true", \
   "-Djava.io.tmpdir=/tmp", \
-  "-Dvertx.cacheDirBase=/tmp/vertx-cache", \
   "-Djava.security.egd=file:/dev/./urandom", \
   "org.springframework.boot.loader.launch.JarLauncher"]

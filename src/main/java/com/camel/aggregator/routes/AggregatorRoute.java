@@ -3,6 +3,7 @@ package com.camel.aggregator.routes;
 import com.camel.aggregator.config.AggregatorProperties;
 import com.camel.aggregator.dto.AggregatedResponse;
 import com.camel.aggregator.service.MapAggregationStrategy;
+import com.camel.aggregator.websocket.AggregatedUpdatesWebSocketHandler;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.model.rest.RestBindingMode;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,14 +19,11 @@ public class AggregatorRoute extends RouteBuilder {
     @Autowired
     private AggregatorProperties properties;
 
+    @Autowired
+    private AggregatedUpdatesWebSocketHandler webSocketHandler;
+
     @Value("${kafka.enabled:false}")
     private boolean kafkaEnabled;
-
-    @Value("${websocket.host:127.0.0.1}")
-    private String websocketHost;
-
-    @Value("${websocket.port:8081}")
-    private int websocketPort;
 
     @Override
     public void configure() throws Exception {
@@ -108,13 +106,10 @@ public class AggregatorRoute extends RouteBuilder {
             .wireTap("direct:broadcast-update");
 
         from("direct:broadcast-update")
+            .routeId("broadcast-update-route")
             .marshal().json()
-            .toF("vertx-websocket:%s:%d/aggregated-updates?sendToAll=true", websocketHost, websocketPort);
-
-        // Start the WebSocket server by having at least one consumer
-        fromF("vertx-websocket:%s:%d/aggregated-updates", websocketHost, websocketPort)
-            .log("New WebSocket client connected: ${header.connectionKey}")
-            .routeId("websocket-server-start");
+            .convertBodyTo(String.class)
+            .bean(webSocketHandler, "broadcast");
 
         from("direct:fetch-user")
             .routeId("fetch-user-route")

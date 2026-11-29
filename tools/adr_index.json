@@ -1,9 +1,9 @@
 {
   "version": "1.0.0",
-  "last_updated": "2026-11-27",
+  "last_updated": "2026-11-29",
   "project": "Enterprise Command Center",
   "adr_directory": "docs/adr",
-  "total_records": 23,
+  "total_records": 24,
   "records": [
     {
       "id": "0001",
@@ -257,6 +257,17 @@
       "supersedes": null,
       "superseded_by": null,
       "summary": "Review of GitHub Actions runs on `main` revealed three failing workflows and four redundant or non-compliant workflow definitions:"
+    },
+    {
+      "id": "0024",
+      "title": "ADR-0024: Authenticated Spring WebSocket Migration and CSWSH Remediation",
+      "status": "Accepted",
+      "date": "2026-11-29",
+      "deciders": "Enterprise Command Center Architecture & Security Governance Team",
+      "file": "docs/adr/0024-authenticated-spring-websocket-and-cswsh-remediation.md",
+      "supersedes": null,
+      "superseded_by": null,
+      "summary": "The 2026-11-29 security assessment (`docs/security/SECURITY_AUDIT_2026-11-29.md`) identified 10 security defects, of which 9 were remediated in commit `4bae6fe`. One **HIGH**-severity architectural fi"
     }
   ]
 }

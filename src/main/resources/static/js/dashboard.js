@@ -112,9 +112,17 @@ function updateSystemStatus(health) {
     }
 }
 
+let wsReconnectDelayMs = 5000;
+const WS_MAX_RECONNECT_DELAY_MS = 60000;
+
 function initWebSocket() {
-    const socket = new WebSocket('ws://' + window.location.hostname + ':8081/aggregated-updates');
-    
+    const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const socket = new WebSocket(`${wsProtocol}//${window.location.host}/ws/aggregated-updates`);
+
+    socket.onopen = function() {
+        wsReconnectDelayMs = 5000;
+    };
+
     socket.onmessage = function(event) {
         console.log('Live update received');
         const result = JSON.parse(event.data);
@@ -125,8 +133,10 @@ function initWebSocket() {
     };
 
     socket.onclose = function() {
-        console.warn('WebSocket closed. Retrying in 5s...');
-        setTimeout(initWebSocket, 5000);
+        console.warn(`WebSocket closed. Retrying in ${wsReconnectDelayMs / 1000}s...`);
+        const delay = wsReconnectDelayMs;
+        wsReconnectDelayMs = Math.min(wsReconnectDelayMs * 2, WS_MAX_RECONNECT_DELAY_MS);
+        setTimeout(initWebSocket, delay);
     };
 }
 
@@ -138,6 +148,5 @@ function logActivity(message) {
     if (log.children.length > 10) log.lastElementChild.remove();
 }
 
-// Initial fetch & init
-fetchData();
-initWebSocket();
+// Initial fetch & init (authenticate via HTTP Basic before upgrading WebSocket)
+fetchData().finally(() => initWebSocket());

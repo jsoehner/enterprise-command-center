@@ -70,7 +70,7 @@ cd enterprise-command-center
 # Start the hardened container (ADMIN_PASSWORD is required; admin123 is rejected)
 ADMIN_PASSWORD='change-me-strong-password' ./docker-run.sh
 ```
-`docker-run.sh` binds ports `8080` and `8081` to `127.0.0.1` (`BIND_HOST`) and enforces `--read-only`, `--tmpfs /tmp:rw,noexec,nosuid,size=64m`, `--cap-drop=ALL`, `no-new-privileges`, non-root UID `65532`, and memory/CPU/PID limits. The image runs a stripped Java 25 LTS `jlink` JRE (`68.1 MB`) on Chainguard `glibc-dynamic` (`16.25 MB`) for a `388 MB` total disk footprint (`172 MB` compressed), with zero shell binaries and a built-in Java `HEALTHCHECK`.
+`docker-run.sh` binds port `8080` to `127.0.0.1` (`BIND_HOST`) and enforces `--read-only`, `--tmpfs /tmp:rw,noexec,nosuid,size=64m`, `--cap-drop=ALL`, `no-new-privileges`, non-root UID `65532`, and memory/CPU/PID limits. The image runs a stripped Java 25 LTS `jlink` JRE (`68.1 MB`) on Chainguard `glibc-dynamic` (`16.25 MB`) for a `388 MB` total disk footprint (`172 MB` compressed), with zero shell binaries and a built-in Java `HEALTHCHECK`.
 
 Open your browser at **`http://127.0.0.1:8080`** and sign in with `ADMIN_USERNAME` (default `admin`) and your `ADMIN_PASSWORD`.
 
@@ -112,6 +112,7 @@ All architectural decisions are documented under [`docs/adr/`](docs/adr/):
 * **[ADR 0021: Centralized NVD Cache Distribution & Offline SCA Verification](docs/adr/0021-centralized-nvd-cache-distribution-and-offline-sca-verification.md)** — Centralized NVD H2 cache restoration via `jsoehner/nvd-cache` and offline OWASP Dependency-Check execution.
 * **[ADR 0022: Docker Container Hardening & Minimal jlink Distroless Base](docs/adr/0022-docker-container-hardening-and-minimal-jlink-distroless-base.md)** — Digest-pinned Chainguard `glibc-dynamic` base, custom Java 25 `jlink` JRE, layered Spring Boot packaging, distroless `ContainerHealthCheck`, and hardened runtime flags.
 * **[ADR 0023: GitHub Actions Consolidation, Maven 429 Resilience & SCA Remediation](docs/adr/0023-github-actions-consolidation-maven-429-resilience-and-sca-suppression.md)** — Workflow pruning (11 to 8) via `security-governance.yml`, GCS Maven Central mirror with HTTP 429 retries, and `httpcore5:5.5` false-positive suppression.
+* **[ADR 0024: Authenticated Spring WebSocket Migration & CSWSH Remediation](docs/adr/0024-authenticated-spring-websocket-and-cswsh-remediation.md)** — Migrated live telemetry from unauthenticated Vert.x port `8081` to authenticated, same-origin-validated Spring WebSocket (`/ws/aggregated-updates`) on port `8080` with `connect-src 'self'` CSP.
 
 See the complete index in [docs/adr/README.md](docs/adr/README.md).
 
@@ -149,4 +150,4 @@ This repository integrates the [`jsoehner/jsi-bom-actions`](https://github.com/j
 ---
 
 ## 🛡️ Security & Cryptographic Posture
-This project tracks Software & Cryptographic Bill of Materials (SBOM & CBOM) and Post-Quantum Cryptography (PQC) readiness. See the latest [Cryptographic Audit & PQC Migration Report](docs/security/CRYPTOGRAPHIC_AUDIT.md).
+This project tracks Software & Cryptographic Bill of Materials (SBOM & CBOM), full-stack security assessments, and Post-Quantum Cryptography (PQC) readiness. See the latest [Security Assessment & Remediation Report](docs/security/SECURITY_AUDIT_2026-11-29.md) and [Cryptographic Audit & PQC Migration Report](docs/security/CRYPTOGRAPHIC_AUDIT.md).

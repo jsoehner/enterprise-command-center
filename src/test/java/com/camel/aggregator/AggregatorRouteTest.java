@@ -14,16 +14,21 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.WebSocket;
+import java.net.http.WebSocketHandshakeException;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 @CamelSpringBootTest
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
     "bucket4j.enabled=false",
-    "websocket.port=0",
     "app.admin.username=testadmin",
     "app.admin.password=testpassword"
 })
@@ -153,5 +158,77 @@ class AggregatorRouteTest {
                 .build();
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         assertEquals(400, response.statusCode());
+    }
+
+    @Test
+    void testWebSocketRejectsUnauthenticatedUpgrade() {
+        URI wsUri = URI.create("ws://localhost:" + port + "/ws/aggregated-updates");
+        ExecutionException ex = assertThrows(ExecutionException.class, () ->
+                httpClient.newWebSocketBuilder()
+                        .buildAsync(wsUri, new WebSocket.Listener() {})
+                        .get(5, TimeUnit.SECONDS));
+        assertInstanceOf(WebSocketHandshakeException.class, ex.getCause());
+        WebSocketHandshakeException handshakeEx = (WebSocketHandshakeException) ex.getCause();
+        assertEquals(401, handshakeEx.getResponse().statusCode());
+    }
+
+    @Test
+    void testWebSocketRejectsCrossOriginUpgrade() {
+        URI wsUri = URI.create("ws://localhost:" + port + "/ws/aggregated-updates");
+        ExecutionException ex = assertThrows(ExecutionException.class, () ->
+                httpClient.newWebSocketBuilder()
+                        .header("Authorization", basicAuth("testadmin", "testpassword"))
+                        .header("Origin", "https://evil.example")
+                        .buildAsync(wsUri, new WebSocket.Listener() {})
+                        .get(5, TimeUnit.SECONDS));
+        assertInstanceOf(WebSocketHandshakeException.class, ex.getCause());
+        WebSocketHandshakeException handshakeEx = (WebSocketHandshakeException) ex.getCause();
+        assertEquals(403, handshakeEx.getResponse().statusCode());
+    }
+
+    @Test
+    void testWebSocketRejectsNullOriginUpgrade() {
+        URI wsUri = URI.create("ws://localhost:" + port + "/ws/aggregated-updates");
+        ExecutionException ex = assertThrows(ExecutionException.class, () ->
+                httpClient.newWebSocketBuilder()
+                        .header("Authorization", basicAuth("testadmin", "testpassword"))
+                        .header("Origin", "null")
+                        .buildAsync(wsUri, new WebSocket.Listener() {})
+                        .get(5, TimeUnit.SECONDS));
+        assertInstanceOf(WebSocketHandshakeException.class, ex.getCause());
+        WebSocketHandshakeException handshakeEx = (WebSocketHandshakeException) ex.getCause();
+        assertEquals(403, handshakeEx.getResponse().statusCode());
+    }
+
+    @Test
+    void testWebSocketAuthenticatedSameOriginReceivesBroadcast() throws Exception {
+        URI wsUri = URI.create("ws://localhost:" + port + "/ws/aggregated-updates");
+        CompletableFuture<String> receivedMessage = new CompletableFuture<>();
+        StringBuilder buffer = new StringBuilder();
+
+        WebSocket ws = httpClient.newWebSocketBuilder()
+                .header("Authorization", basicAuth("testadmin", "testpassword"))
+                .header("Origin", "http://localhost:" + port)
+                .buildAsync(wsUri, new WebSocket.Listener() {
+                    @Override
+                    public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
+                        buffer.append(data);
+                        if (last) {
+                            receivedMessage.complete(buffer.toString());
+                        }
+                        webSocket.request(1);
+                        return CompletableFuture.completedFuture(null);
+                    }
+                })
+                .get(5, TimeUnit.SECONDS);
+
+        try {
+            producerTemplate.requestBody("direct:aggregate-data", null, AggregatedResponse.class);
+            String payload = receivedMessage.get(5, TimeUnit.SECONDS);
+            assertTrue(payload.contains("\"SUCCESS\""), "Expected SUCCESS status in broadcast payload");
+            assertTrue(payload.contains("\"order-999\""), "Expected aggregated order data in broadcast payload");
+        } finally {
+            ws.sendClose(WebSocket.NORMAL_CLOSURE, "done").get(5, TimeUnit.SECONDS);
+        }
     }
 }

@@ -39,7 +39,6 @@ docker run -d \
   --pids-limit=256 \
   --restart=unless-stopped \
   -p "${BIND_HOST}:8080:8080" \
-  -p "${BIND_HOST}:8081:8081" \
   -e "ADMIN_USERNAME=${ADMIN_USERNAME}" \
   -e "ADMIN_PASSWORD=${ADMIN_PASSWORD}" \
   "${FULL_IMAGE_NAME}"

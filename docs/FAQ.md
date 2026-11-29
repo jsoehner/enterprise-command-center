@@ -3,7 +3,7 @@
 ## General & Architecture
 
 ### 1. What is the Enterprise Command Center?
-The Enterprise Command Center is a high-performance Backend-for-Frontend (BFF) and API Aggregator built with Apache Camel 4.22 and Spring Boot 4. It integrates disparate enterprise microservices into a unified pipeline spanning client order intake, automated billing & settlement, freight shipping, and real-time financial telemetry.
+The Enterprise Command Center is a high-performance Backend-for-Frontend (BFF) and API Aggregator built with Apache Camel 4.23 and Spring Boot 4. It integrates disparate enterprise microservices into a unified pipeline spanning client order intake, automated billing & settlement, freight shipping, and real-time financial telemetry.
 
 ### 2. How do the 5 dashboard panes communicate?
 The main command grid (`/` or `index.html`) embeds modular views via iframes. Each departmental view interacts with Apache Camel REST endpoints (`/camel/orders/*`, `/camel/api/*`, `/camel/health/*`) using asynchronous JSON fetch requests and WebSocket event listeners.
@@ -25,12 +25,12 @@ export ADMIN_PASSWORD="your-secure-password"
 
 ### 4. What browser security headers are enforced?
 All responses include:
-* `Content-Security-Policy`: Restricts scripts, fonts, and WebSocket endpoints to trusted origins.
+* `Content-Security-Policy`: Restricts scripts, fonts, and connections (`connect-src 'self'`) to trusted origins.
 * `X-Frame-Options: SAMEORIGIN`: Allows legitimate same-origin iframe embedding in `index.html` while preventing clickjacking.
 * `X-Content-Type-Options: nosniff`: Prevents MIME-sniffing attacks.
 * `Strict-Transport-Security (HSTS)`: Enforces HTTPS in production deployments.
 
-State-changing API calls (`POST`/`PUT`/`PATCH`/`DELETE` under `/camel/`) must also send `X-Requested-With: XMLHttpRequest`. This blocks cross-site request forgery that would otherwise ride on browser-cached HTTP Basic credentials; requests without it receive `403`.
+State-changing API calls (`POST`/`PUT`/`PATCH`/`DELETE` under `/camel/`) must also send `X-Requested-With: XMLHttpRequest`. This blocks cross-site request forgery that would otherwise ride on browser-cached HTTP Basic credentials; requests without it receive `403`. Live WebSocket telemetry is served on the same port (`8080`) at `/ws/aggregated-updates` behind Spring Security HTTP Basic authentication and same-origin `Origin` header validation (blocking Cross-Site WebSocket Hijacking).
 
 ---
 

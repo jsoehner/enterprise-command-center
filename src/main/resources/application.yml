@@ -96,7 +96,8 @@ app:
       default-kem: ML-KEM-768
       hybrid-tls-groups: X25519+MLKEM768,SecP256r1+MLKEM768
 
-websocket:
-  host: ${WEBSOCKET_HOST:127.0.0.1}
-  port: ${WEBSOCKET_PORT:8081}
+  websocket:
+    max-sessions: ${WEBSOCKET_MAX_SESSIONS:100}
+    # Comma-separated explicit extra origins; empty enforces strict same-origin only.
+    allowed-origins: ${WEBSOCKET_ALLOWED_ORIGINS:}
 
