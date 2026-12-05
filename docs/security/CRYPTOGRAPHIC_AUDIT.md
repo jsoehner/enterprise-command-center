@@ -16,8 +16,8 @@
 | Evaluation Layer | Coverage / Status | Audit Confidence Assessment |
 |---|---|---|
 | **First-Party Code (`src/`, `scripts/`)** | **100% Audited** (13 Crypto Primitive(s) Inventoried across Configuration (11), Java (30)) | 🟢 **HIGH** (Direct AST & SAST verified) |
-| **Third-Party Supply Chain** | **57.0%** (57 of 100 dependencies cataloged) | 🟡 MEDIUM (Known profiles assimilated) |
-| **Overall Audit Confidence Score** | **57.4%** | 🟡 MEDIUM (43 unassimilated supply chain dependencies) |
+| **Third-Party Supply Chain** | **56.7%** (55 of 97 dependencies cataloged) | 🟡 MEDIUM (Known profiles assimilated) |
+| **Overall Audit Confidence Score** | **57.1%** | 🟡 MEDIUM (42 unassimilated supply chain dependencies) |
 
 | **System OS Inventory** | **Pending Update** | 🟡 **Warning** (Local OS crypto components not yet inventoried) |
 
@@ -38,8 +38,8 @@
 
 | Component / Algorithm | Type / Primitive | Key Length / Curve | Recommended Target | Provenance / Context |
 |---|---|---|---|---|
-| **`key@e9291a5d-193f-443b-a8b1-437acaa4156c`**<br><sub>key@e9291a5d-193f-443b-a8b1-437acaa4156c</sub> | related-crypto-material / secret-key | Key | **ML-DSA-65 / SLH-DSA X.509 Certificate & KMS Key Rotation** | First-Party Code (SAST/AST)<br>`src/main/java/com/camel/aggregator/service/PostQuantumCryptoService.java` |
-| **`key@5315c8bd-5141-43bd-ab66-80a0bf5c37fb`**<br><sub>key@5315c8bd-5141-43bd-ab66-80a0bf5c37fb</sub> | related-crypto-material / secret-key | Key | **ML-DSA-65 / SLH-DSA X.509 Certificate & KMS Key Rotation** | First-Party Code (SAST/AST)<br>`src/main/java/com/camel/aggregator/service/PostQuantumCryptoService.java` |
+| **`key@1af1d479-0278-43e8-bf92-5af6657bcfd0`**<br><sub>key@1af1d479-0278-43e8-bf92-5af6657bcfd0</sub> | related-crypto-material / secret-key | Key | **ML-DSA-65 / SLH-DSA X.509 Certificate & KMS Key Rotation** | First-Party Code (SAST/AST)<br>`src/main/java/com/camel/aggregator/service/PostQuantumCryptoService.java` |
+| **`key@760150c1-36cf-4e83-863e-37c2fdccac5d`**<br><sub>key@760150c1-36cf-4e83-863e-37c2fdccac5d</sub> | related-crypto-material / secret-key | Key | **ML-DSA-65 / SLH-DSA X.509 Certificate & KMS Key Rotation** | First-Party Code (SAST/AST)<br>`src/main/java/com/camel/aggregator/service/PostQuantumCryptoService.java` |
 | **`ECDSA-P256`**<br><sub>ECDSA-P256</sub> | algorithm / signature | secp256r1 | **ML-DSA-65 / Dilithium (FIPS 204)** | First-Party Code (SAST/AST)<br>`src/main/resources/application-prod.yml:37`<br><sub><code>hybrid-tls-groups: X25519+MLKEM768,SecP256r1+MLKEM768</code></sub><br><br>`src/main/resources/application.yml:97`<br><sub><code>hybrid-tls-groups: X25519+MLKEM768,SecP256r1+MLKEM768</code></sub><br><br>`src/main/java/com/camel/aggregator/service/PostQuantumCryptoService.java:124`<br><sub><code>status.put("hybridTlsGroups", List.of("X25519+MLKEM768", "SecP256r1+MLKEM768"));</code></sub> |
 | **`ECDH-X25519`**<br><sub>ECDH-X25519</sub> | algorithm / key-agreement | 25519 | **ML-KEM-768 / Kyber (FIPS 203)** | First-Party Code (SAST/AST)<br>`src/main/resources/application-prod.yml:37`<br><sub><code>hybrid-tls-groups: X25519+MLKEM768,SecP256r1+MLKEM768</code></sub><br><br>`src/main/resources/application.yml:97`<br><sub><code>hybrid-tls-groups: X25519+MLKEM768,SecP256r1+MLKEM768</code></sub><br><br>`src/main/java/com/camel/aggregator/service/PostQuantumCryptoService.java:122`<br><sub><code>"X25519+MLKEM768 (Hybrid TLS 1.3 Draft Group)"</code></sub><br><br>`src/main/java/com/camel/aggregator/service/PostQuantumCryptoService.java:124`<br><sub><code>status.put("hybridTlsGroups", List.of("X25519+MLKEM768", "SecP256r1+MLKEM768"));</code></sub> |
 | **`bcpkix-jdk18on (Bouncy Castle Classical Asymmetric & PKIX Suite (RSA / ECDSA / Ed25519))`**<br><sub>RSA-2048 / ECDSA-P256 / Ed25519</sub> | signature / signature | 2048 / 256 | **Transition classical X.509 and CMS signatures to hybrid or pure ML-DSA-65** | Assimilated Upstream CBOM: Legion of the Bouncy Castle JCE & PQC Provider Specification (1.78+)<br>`Dependency: bcpkix-jdk18on@1.87` |
@@ -76,7 +76,7 @@
 | `camel-spring-boot-starter` | 4.23.0 | `pkg:maven/org.apache.camel.springboot/camel-spring-boot-starter@4.23.0` | 🟡 Unassimilated (No upstream CBOM) |
 | `camel-spring-redis-starter` | 4.23.0 | `pkg:maven/org.apache.camel.springboot/camel-spring-redis-starter@4.23.0` | 🟡 Unassimilated (No upstream CBOM) |
 | `camel-test-spring-junit5` | 4.23.0 | `pkg:maven/org.apache.camel/camel-test-spring-junit5@4.23.0` | 🟡 Unassimilated (No upstream CBOM) |
-| *... and 28 more unassimilated dependencies* | | | |
+| *... and 27 more unassimilated dependencies* | | | |
 
 ### ⚛️ Post-Quantum Cryptography (PQC) Modernization Roadmap
 
