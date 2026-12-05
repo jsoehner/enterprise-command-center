@@ -1,7 +1,7 @@
 # Enterprise Command Center (REST API Aggregator)
 
-[![Build & Test](https://github.com/jsoehner/enterprise-command-center/actions/workflows/ci.yml/badge.svg)](https://github.com/jsoehner/enterprise-command-center/actions)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0--RC2-brightgreen.svg)](https://spring.io/projects/spring-boot)
+[![Security Governance & CI](https://github.com/jsoehner/enterprise-command-center/actions/workflows/security-governance.yml/badge.svg)](https://github.com/jsoehner/enterprise-command-center/actions/workflows/security-governance.yml)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-brightgreen.svg)](https://spring.io/projects/spring-boot)
 [![Apache Camel](https://img.shields.io/badge/Apache%20Camel-4.23.0-orange.svg)](https://camel.apache.org/)
 [![Java](https://img.shields.io/badge/Java-25%2B-blue.svg)](https://www.oracle.com/java/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
@@ -29,7 +29,7 @@ This platform unifies downstream microservices, real-time business telemetry, au
 
 | Domain | Technology |
 | :--- | :--- |
-| **Framework** | Spring Boot 4.2.0-RC2 |
+| **Framework** | Spring Boot 4.2.0 |
 | **Integration Engine** | Apache Camel 4.23.0 (REST DSL & EIP Aggregator with Jackson 3) |
 | **Database** | PostgreSQL (Prod) & In-Memory H2 (Dev / Test) |
 | **Caching & Rate Limiting** | Bucket4j 8.10.1, Caffeine Cache & Redis |
