@@ -31,3 +31,4 @@ This directory maintains the Architectural Decision Records (ADRs) for the **Ent
 | [0023](0023-github-actions-consolidation-maven-429-resilience-and-sca-suppression.md) | ADR-0023: GitHub Actions Consolidation, Maven 429 Resilience, and SCA False-Positive Remediation | Accepted | 2026-11-27 |
 | [0024](0024-authenticated-spring-websocket-and-cswsh-remediation.md) | ADR-0024: Authenticated Spring WebSocket Migration and CSWSH Remediation | Accepted | 2026-11-29 |
 | [0025](0025-standardized-dependabot-auto-merge-and-v1-release.md) | ADR-0025: Standardized Multi-Ecosystem Dependabot, Semver-Gated Auto-Merge, and v1.0.0 Release | Accepted | 2026-12-05 |
+| ADR-0026 | [Adopt jsi-depend-manager GitHub Action](./0026-adopt-jsi-depend-manager-governance.md) | Accepted | 2026-12-05 |
