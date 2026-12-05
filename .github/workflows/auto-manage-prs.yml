@@ -15,14 +15,12 @@ permissions:
 jobs:
   auto-approve-and-merge:
     runs-on: ubuntu-latest
-    # Run only for same-repository automation PRs. Uses the immutable PR author
-    # (pull_request.user.login) instead of github.actor, which reflects whoever triggered
-    # the latest event and can be spoofed via actor confusion (e.g. a bot re-sync).
+    # Run only for same-repository automation PRs labeled 'automated-dependency-update'.
+    # Dependabot PRs are handled separately by dependabot-auto-merge.yml with semver gating.
     # Fork PRs are excluded even if labelled.
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository &&
-      (contains(github.event.pull_request.labels.*.name, 'automated-dependency-update') ||
-       github.event.pull_request.user.login == 'dependabot[bot]')
+      contains(github.event.pull_request.labels.*.name, 'automated-dependency-update')
     steps:
       # No checkout needed: gh operates on the PR URL, and avoiding checkout keeps
       # untrusted PR content off a runner holding write-scoped tokens.

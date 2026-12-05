@@ -1,31 +1,65 @@
 version: 2
-updates:
-- package-ecosystem: maven
-  directory: /
-  schedule:
-    interval: weekly
-  cooldown:
-    default-days: 7
-  ignore:
-  - dependency-name: org.springframework.boot:spring-boot-starter-parent
-    update-types:
-    - version-update:semver-minor
-    - version-update:semver-major
-  - dependency-name: org.apache.camel.springboot:*
-    update-types:
-    - version-update:semver-minor
-    - version-update:semver-major
-  open-pull-requests-limit: 1
-  assignees:
-  - jsoehner
-  - package-ecosystem: github-actions
-    directory: /
+
+multi-ecosystem-groups:
+  all-minor-and-patch:
     schedule:
-      interval: weekly
-- package-ecosystem: github-actions
-  directory: /
-  schedule:
-    interval: daily
-  open-pull-requests-limit: 5
-  assignees:
-  - jsoehner
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "UTC"
+
+updates:
+  # --- GitHub Actions ---
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    open-pull-requests-limit: 10
+    assignees:
+      - "jsoehner"
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      gha-minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  # --- Java / Maven ---
+  - package-ecosystem: "maven"
+    directory: "/"
+    multi-ecosystem-group: "all-minor-and-patch"
+    open-pull-requests-limit: 10
+    cooldown:
+      default-days: 4
+    assignees:
+      - "jsoehner"
+    commit-message:
+      prefix: "chore(deps)"
+    ignore:
+      - dependency-name: "org.springframework.boot:spring-boot-starter-parent"
+        update-types:
+          - "version-update:semver-minor"
+          - "version-update:semver-major"
+      - dependency-name: "org.apache.camel.springboot:*"
+        update-types:
+          - "version-update:semver-minor"
+          - "version-update:semver-major"
+    groups:
+      java-maven-updates:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  # --- Docker ---
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    assignees:
+      - "jsoehner"
+    commit-message:
+      prefix: "chore(docker)"
+    groups:
+      docker-updates:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
