@@ -38,8 +38,8 @@
 
 | Component / Algorithm | Type / Primitive | Key Length / Curve | Recommended Target | Provenance / Context |
 |---|---|---|---|---|
-| **`key@24f88f55-c010-470b-ad84-6be64102a5a3`**<br><sub>key@24f88f55-c010-470b-ad84-6be64102a5a3</sub> | related-crypto-material / secret-key | Key | **ML-DSA-65 / SLH-DSA X.509 Certificate & KMS Key Rotation** | First-Party Code (SAST/AST)<br>`src/main/java/com/camel/aggregator/service/PostQuantumCryptoService.java` |
-| **`key@5fe3141f-1e3a-491a-8a3c-477090037964`**<br><sub>key@5fe3141f-1e3a-491a-8a3c-477090037964</sub> | related-crypto-material / secret-key | Key | **ML-DSA-65 / SLH-DSA X.509 Certificate & KMS Key Rotation** | First-Party Code (SAST/AST)<br>`src/main/java/com/camel/aggregator/service/PostQuantumCryptoService.java` |
+| **`key@2535804f-fb6c-4b9e-9764-45197dd4ada4`**<br><sub>key@2535804f-fb6c-4b9e-9764-45197dd4ada4</sub> | related-crypto-material / secret-key | Key | **ML-DSA-65 / SLH-DSA X.509 Certificate & KMS Key Rotation** | First-Party Code (SAST/AST)<br>`src/main/java/com/camel/aggregator/service/PostQuantumCryptoService.java` |
+| **`key@2944e9ff-0af4-4a82-a727-08d0187c922c`**<br><sub>key@2944e9ff-0af4-4a82-a727-08d0187c922c</sub> | related-crypto-material / secret-key | Key | **ML-DSA-65 / SLH-DSA X.509 Certificate & KMS Key Rotation** | First-Party Code (SAST/AST)<br>`src/main/java/com/camel/aggregator/service/PostQuantumCryptoService.java` |
 | **`ECDSA-P256`**<br><sub>ECDSA-P256</sub> | algorithm / signature | secp256r1 | **ML-DSA-65 / Dilithium (FIPS 204)** | First-Party Code (SAST/AST)<br>`src/main/resources/application-prod.yml:37`<br><sub><code>hybrid-tls-groups: X25519+MLKEM768,SecP256r1+MLKEM768</code></sub><br><br>`src/main/resources/application.yml:97`<br><sub><code>hybrid-tls-groups: X25519+MLKEM768,SecP256r1+MLKEM768</code></sub><br><br>`src/main/java/com/camel/aggregator/service/PostQuantumCryptoService.java:124`<br><sub><code>status.put("hybridTlsGroups", List.of("X25519+MLKEM768", "SecP256r1+MLKEM768"));</code></sub> |
 | **`ECDH-X25519`**<br><sub>ECDH-X25519</sub> | algorithm / key-agreement | 25519 | **ML-KEM-768 / Kyber (FIPS 203)** | First-Party Code (SAST/AST)<br>`src/main/resources/application-prod.yml:37`<br><sub><code>hybrid-tls-groups: X25519+MLKEM768,SecP256r1+MLKEM768</code></sub><br><br>`src/main/resources/application.yml:97`<br><sub><code>hybrid-tls-groups: X25519+MLKEM768,SecP256r1+MLKEM768</code></sub><br><br>`src/main/java/com/camel/aggregator/service/PostQuantumCryptoService.java:122`<br><sub><code>"X25519+MLKEM768 (Hybrid TLS 1.3 Draft Group)"</code></sub><br><br>`src/main/java/com/camel/aggregator/service/PostQuantumCryptoService.java:124`<br><sub><code>status.put("hybridTlsGroups", List.of("X25519+MLKEM768", "SecP256r1+MLKEM768"));</code></sub> |
 | **`bcpkix-jdk18on (Bouncy Castle Classical Asymmetric & PKIX Suite (RSA / ECDSA / Ed25519))`**<br><sub>RSA-2048 / ECDSA-P256 / Ed25519</sub> | signature / signature | 2048 / 256 | **Transition classical X.509 and CMS signatures to hybrid or pure ML-DSA-65** | Assimilated Upstream CBOM: Legion of the Bouncy Castle JCE & PQC Provider Specification (1.78+)<br>`Dependency: bcpkix-jdk18on@1.87` |
@@ -65,17 +65,17 @@
 | `bucket4j-redis` | 8.10.1 | `pkg:maven/com.bucket4j/bucket4j-redis@8.10.1` | 🟡 Unassimilated (No upstream CBOM) |
 | `bucket4j-spring-boot-starter` | 0.14.0 | `pkg:maven/com.giffing.bucket4j.spring.boot.starter/bucket4j-spring-boot-starter@0.14.0` | 🟡 Unassimilated (No upstream CBOM) |
 | `caffeine` | UNKNOWN | `pkg:maven/com.github.ben-manes.caffeine/caffeine` | 🟡 Unassimilated (No upstream CBOM) |
-| `camel-graphql-starter` | 4.23.0 | `pkg:maven/org.apache.camel.springboot/camel-graphql-starter@4.23.0` | 🟡 Unassimilated (No upstream CBOM) |
-| `camel-http-starter` | 4.23.0 | `pkg:maven/org.apache.camel.springboot/camel-http-starter@4.23.0` | 🟡 Unassimilated (No upstream CBOM) |
-| `camel-jackson3-starter` | 4.23.0 | `pkg:maven/org.apache.camel.springboot/camel-jackson3-starter@4.23.0` | 🟡 Unassimilated (No upstream CBOM) |
-| `camel-kafka-starter` | 4.23.0 | `pkg:maven/org.apache.camel.springboot/camel-kafka-starter@4.23.0` | 🟡 Unassimilated (No upstream CBOM) |
-| `camel-openapi-java-starter` | 4.23.0 | `pkg:maven/org.apache.camel.springboot/camel-openapi-java-starter@4.23.0` | 🟡 Unassimilated (No upstream CBOM) |
-| `camel-resilience4j-starter` | 4.23.0 | `pkg:maven/org.apache.camel.springboot/camel-resilience4j-starter@4.23.0` | 🟡 Unassimilated (No upstream CBOM) |
-| `camel-rest-starter` | 4.23.0 | `pkg:maven/org.apache.camel.springboot/camel-rest-starter@4.23.0` | 🟡 Unassimilated (No upstream CBOM) |
-| `camel-servlet-starter` | 4.23.0 | `pkg:maven/org.apache.camel.springboot/camel-servlet-starter@4.23.0` | 🟡 Unassimilated (No upstream CBOM) |
-| `camel-spring-boot-starter` | 4.23.0 | `pkg:maven/org.apache.camel.springboot/camel-spring-boot-starter@4.23.0` | 🟡 Unassimilated (No upstream CBOM) |
-| `camel-spring-redis-starter` | 4.23.0 | `pkg:maven/org.apache.camel.springboot/camel-spring-redis-starter@4.23.0` | 🟡 Unassimilated (No upstream CBOM) |
-| `camel-test-spring-junit5` | 4.23.0 | `pkg:maven/org.apache.camel/camel-test-spring-junit5@4.23.0` | 🟡 Unassimilated (No upstream CBOM) |
+| `camel-graphql-starter` | 4.24.0 | `pkg:maven/org.apache.camel.springboot/camel-graphql-starter@4.24.0` | 🟡 Unassimilated (No upstream CBOM) |
+| `camel-http-starter` | 4.24.0 | `pkg:maven/org.apache.camel.springboot/camel-http-starter@4.24.0` | 🟡 Unassimilated (No upstream CBOM) |
+| `camel-jackson3-starter` | 4.24.0 | `pkg:maven/org.apache.camel.springboot/camel-jackson3-starter@4.24.0` | 🟡 Unassimilated (No upstream CBOM) |
+| `camel-kafka-starter` | 4.24.0 | `pkg:maven/org.apache.camel.springboot/camel-kafka-starter@4.24.0` | 🟡 Unassimilated (No upstream CBOM) |
+| `camel-openapi-java-starter` | 4.24.0 | `pkg:maven/org.apache.camel.springboot/camel-openapi-java-starter@4.24.0` | 🟡 Unassimilated (No upstream CBOM) |
+| `camel-resilience4j-starter` | 4.24.0 | `pkg:maven/org.apache.camel.springboot/camel-resilience4j-starter@4.24.0` | 🟡 Unassimilated (No upstream CBOM) |
+| `camel-rest-starter` | 4.24.0 | `pkg:maven/org.apache.camel.springboot/camel-rest-starter@4.24.0` | 🟡 Unassimilated (No upstream CBOM) |
+| `camel-servlet-starter` | 4.24.0 | `pkg:maven/org.apache.camel.springboot/camel-servlet-starter@4.24.0` | 🟡 Unassimilated (No upstream CBOM) |
+| `camel-spring-boot-starter` | 4.24.0 | `pkg:maven/org.apache.camel.springboot/camel-spring-boot-starter@4.24.0` | 🟡 Unassimilated (No upstream CBOM) |
+| `camel-spring-redis-starter` | 4.24.0 | `pkg:maven/org.apache.camel.springboot/camel-spring-redis-starter@4.24.0` | 🟡 Unassimilated (No upstream CBOM) |
+| `camel-test-spring-junit5` | 4.24.0 | `pkg:maven/org.apache.camel/camel-test-spring-junit5@4.24.0` | 🟡 Unassimilated (No upstream CBOM) |
 | *... and 27 more unassimilated dependencies* | | | |
 
 ### ⚛️ Post-Quantum Cryptography (PQC) Modernization Roadmap
